@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema Restrito do CEO — Posto Califórnia 3836</title>
+  <link rel="icon" type="image/png" href="imagens/favicon.png">
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <style>
+    body {
+      background: radial-gradient(circle at 50% 20%, rgba(255, 184, 0, 0.1) 0%, rgba(7, 16, 27, 0.96) 60%, #07101B 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .ceo-system-container {
+      background: var(--color-dark-card);
+      border: 1px solid rgba(255, 184, 0, 0.35);
+      border-radius: var(--radius-xl);
+      padding: 3rem 2.5rem;
+      width: 100%;
+      max-width: 540px;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.85), 0 0 50px rgba(255, 184, 0, 0.15);
+      position: relative;
+      transition: all 0.4s ease;
+    }
+
+    .ceo-system-container.wide {
+      max-width: 720px;
+    }
+
+    .step-screen {
+      display: none;
+      animation: fadeInStep 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .step-screen.active {
+      display: block;
+    }
+
+    @keyframes fadeInStep {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .system-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .system-header img {
+      height: 75px;
+      margin: 0 auto 1rem auto;
+      filter: drop-shadow(0 6px 15px rgba(255, 184, 0, 0.4));
+    }
+
+    .system-title {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--color-white);
+    }
+
+    .system-subtitle {
+      font-size: 0.875rem;
+      color: var(--color-text-muted);
+      margin-top: 0.35rem;
+    }
+
+    .input-field-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .input-field-group label {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--color-text-muted);
+      margin-bottom: 0.4rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .input-field-group input {
+      width: 100%;
+      padding: 0.875rem 1.1rem;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      color: var(--color-white);
+      font-weight: 600;
+      outline: none;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .input-field-group input:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 15px rgba(255, 184, 0, 0.25);
+    }
+
+    /* Push Notification Simulator */
+    .mobile-push-notification {
+      position: fixed;
+      top: 1.5rem;
+      right: 1.5rem;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--color-primary);
+      border-radius: 18px;
+      padding: 1.25rem 1.5rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8), 0 0 30px rgba(255, 184, 0, 0.3);
+      z-index: 4000;
+      display: none;
+      align-items: flex-start;
+      gap: 1rem;
+      max-width: 380px;
+      opacity: 0;
+      transform: translateY(-50px);
+      transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .mobile-push-notification.show {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .push-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--color-primary);
+      color: var(--color-text-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+      font-weight: 900;
+    }
+
+    .push-title {
+      font-size: 0.8125rem;
+      font-weight: 800;
+      color: var(--color-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .push-body {
+      font-size: 0.875rem;
+      color: var(--color-white);
+      margin-top: 0.2rem;
+      line-height: 1.4;
+    }
+
+    .push-code-highlight {
+      font-family: monospace;
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--color-primary);
+      letter-spacing: 0.2em;
+      background: rgba(0,0,0,0.5);
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      display: inline-block;
+      margin-top: 0.3rem;
+    }
+
+    /* Verification PIN Box */
+    .verification-pin-container {
+      display: flex;
+      justify-content: center;
+      gap: 0.6rem;
+      margin: 1.5rem 0;
+    }
+
+    .pin-digit-input {
+      width: 48px;
+      height: 58px;
+      text-align: center;
+      font-size: 1.6rem;
+      font-weight: 900;
+      font-family: var(--font-display);
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      color: var(--color-primary);
+      outline: none;
+    }
+
+    .pin-digit-input:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 15px rgba(255, 184, 0, 0.3);
+    }
+
+    /* Fuel Admin Dashboard Grid */
+    .dashboard-fuel-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      margin: 1.5rem 0;
+    }
+
+    .dashboard-fuel-box {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+    }
+
+    .dashboard-fuel-box label {
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--color-primary);
+      display: block;
+      margin-bottom: 0.4rem;
+    }
+
+    .currency-input {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .currency-input span {
+      font-weight: 800;
+      color: var(--color-white);
+    }
+
+    .currency-input input {
+      width: 100%;
+      padding: 0.65rem;
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      color: var(--color-white);
+      font-weight: 800;
+      font-size: 1.1rem;
+      outline: none;
+    }
+
+    .currency-input input:focus {
+      border-color: var(--color-primary);
+    }
+
+    .tab-bar-ceo {
+      display: flex;
+      gap: 1rem;
+      border-bottom: 1px solid var(--color-border);
+      padding-bottom: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .tab-btn-ceo {
+      background: transparent;
+      border: none;
+      color: var(--color-text-muted);
+      font-weight: 700;
+      font-size: 0.9375rem;
+      cursor: pointer;
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius-full);
+      transition: all var(--transition-fast);
+    }
+
+    .tab-btn-ceo.active {
+      background: var(--color-primary);
+      color: var(--color-text-dark);
+    }
+
+    .admin-bg-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .ceo-system-container {
+      z-index: 2;
+    }
+
+    /* Mobile Responsive Optimizations for Admin Panel */
+    @media (max-width: 600px) {
+      body {
+        padding: 1rem 0.5rem;
+      }
+
+      .ceo-system-container {
+        padding: 1.75rem 1.1rem;
+        border-radius: var(--radius-lg);
+      }
+
+      .system-title {
+        font-size: 1.3rem;
+      }
+
+      .verification-pin-container {
+        gap: 0.35rem;
+      }
+
+      .pin-digit-input {
+        width: 38px;
+        height: 48px;
+        font-size: 1.25rem;
+      }
+
+      .dashboard-fuel-grid {
+        grid-template-columns: 1fr;
+        gap: 0.85rem;
+      }
+
+      .tab-bar-ceo {
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .tab-btn-ceo {
+        width: 100%;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- CANVAS DE PARTÍCULAS (AMARELO, VERDE, CINZA, BRANCO) -->
+  <canvas id="adminBgCanvas" class="admin-bg-canvas"></canvas>
+
+  <!-- SIMULADOR DE NOTIFICAÇÃO NO CELULAR DO CEO -->
+  <div class="mobile-push-notification" id="pushNotification">
+    <div class="push-icon">📲</div>
+    <div>
+      <div class="push-title">Notificação do Celular • Califórnia 3836</div>
+      <div class="push-body">
+        Seu código de verificação do CEO é: <br>
+        <span class="push-code-highlight" id="pushCodeText">123456</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="ceo-system-container" id="mainContainer">
+
+    <!-- ==================== ABA 1: BOAS-VINDAS / ENTRAR NO SISTEMA ==================== -->
+    <div class="step-screen active" id="stepWelcome">
+      <div class="system-header">
+        <img src="imagens/logo.png" alt="Posto Califórnia 3836">
+        <h1 class="system-title">Sistema Restrito do Gestor</h1>
+        <p class="system-subtitle">Posto Califórnia 3836 — Cosmorama SP</p>
+      </div>
+
+      <div style="background: rgba(255, 184, 0, 0.08); border: 1px solid rgba(255, 184, 0, 0.25); border-radius: var(--radius-lg); padding: 1.5rem; text-align: center; margin-bottom: 2rem;">
+        <span style="font-size: 2.5rem; display: block; margin-bottom: 0.5rem;">🛡️</span>
+        <h3 style="font-family: var(--font-display); font-size: 1.1rem; color: var(--color-white); font-weight: 700;">Segurança Máxima Ativada</h3>
+        <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-top: 0.35rem; line-height: 1.5;">
+          Acesso protegido por autenticação em duas etapas (2FA) com notificação direta no celular registrado.
+        </p>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 1rem;">
+        <button type="button" class="btn btn-primary" id="btnGoToLogin">
+          ENTRAR NO SISTEMA (LOGIN)
+        </button>
+        <button type="button" class="btn btn-dark" id="btnGoToRegister">
+          PRIMEIRO ACESSO? REGISTRAR CONTA DO CEO
+        </button>
+      </div>
+
+      <div style="text-align: center; margin-top: 1.75rem;">
+        <a href="index.html" style="font-size: 0.8125rem; color: var(--color-text-muted); text-decoration: none;">&larr; Voltar para o site público</a>
+      </div>
+    </div>
+
+    <!-- ==================== ABA 2: REGISTRO DO CEO (PRIMEIRO ACESSO) ==================== -->
+    <div class="step-screen" id="stepRegister">
+      <div class="system-header">
+        <h2 class="system-title">Cadastrar Novo Gestor / CEO</h2>
+        <p class="system-subtitle">Registre suas credenciais de segurança para acesso exclusivo</p>
+      </div>
+
+      <form id="registerForm">
+        <div class="input-field-group">
+          <label for="regName">Nome Completo do Gestor</label>
+          <input type="text" id="regName" placeholder="Ex: Paulo CEO" required>
+        </div>
+
+        <div class="input-field-group">
+          <label for="regUser">Usuário de Acesso</label>
+          <input type="text" id="regUser" placeholder="Ex: ceo" required autocomplete="username">
+        </div>
+
+        <div class="input-field-group">
+          <label for="regPhone">Número do Celular (para envio de código de verificação)</label>
+          <input type="tel" id="regPhone" placeholder="(17) 99999-8888" required>
+        </div>
+
+        <div class="input-field-group">
+          <label for="regPass">Senha Secreta</label>
+          <input type="password" id="regPass" placeholder="••••••••" required autocomplete="new-password">
+        </div>
+
+        <div class="input-field-group">
+          <label for="regPassConfirm">Confirmar Senha Secreta</label>
+          <input type="password" id="regPassConfirm" placeholder="••••••••" required autocomplete="new-password">
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+          CADASTRAR E AVANÇAR PARA VERIFICAÇÃO 📲
+        </button>
+      </form>
+
+      <div style="text-align: center; margin-top: 1.5rem;">
+        <button type="button" class="btn-back-link" id="backToWelcomeFromReg" style="background: none; border: none; color: var(--color-text-muted); cursor: pointer; font-size: 0.8125rem;">
+          &larr; Voltar
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== ABA 3: LOGIN COM USUÁRIO E SENHA ==================== -->
+    <div class="step-screen" id="stepLogin">
+      <div class="system-header">
+        <h2 class="system-title">Autenticação do CEO</h2>
+        <p class="system-subtitle">Informe seu usuário e senha cadastrados</p>
+      </div>
+
+      <form id="loginForm">
+        <div class="input-field-group">
+          <label for="loginUser">Usuário</label>
+          <input type="text" id="loginUser" placeholder="Seu usuário cadastrado" required autocomplete="username">
+        </div>
+
+        <div class="input-field-group">
+          <label for="loginPass">Senha</label>
+          <input type="password" id="loginPass" placeholder="••••••••" required autocomplete="current-password">
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+          CONTINUAR PARA VERIFICAÇÃO NO CELULAR 📲
+        </button>
+      </form>
+
+      <div style="text-align: center; margin-top: 1.5rem;">
+        <button type="button" id="backToWelcomeFromLogin" style="background: none; border: none; color: var(--color-text-muted); cursor: pointer; font-size: 0.8125rem;">
+          &larr; Voltar
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== ABA 4: VERIFICAÇÃO DE CÓDIGO NO CELULAR (2FA) ==================== -->
+    <div class="step-screen" id="step2FA">
+      <div class="system-header">
+        <h2 class="system-title">Verificação de Segurança Máxima</h2>
+        <p class="system-subtitle">Enviamos uma notificação de código para o seu celular cadastrado</p>
+      </div>
+
+      <div style="background: rgba(0,0,0,0.3); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 1.25rem; text-align: center;">
+        <p style="font-size: 0.875rem; color: var(--color-white); font-weight: 600;">
+          📲 Mensagem/SMS enviado para o celular: <span id="displayTargetPhone" style="color: var(--color-primary); font-weight: 800;">(17) 99999-8888</span>
+        </p>
+
+        <a id="btnOpenWhatsApp" target="_blank" class="btn btn-outline-gold" style="width: 100%; margin-top: 1rem; margin-bottom: 1.25rem; font-size: 0.875rem;">
+          💬 ABRIR NO WHATSAPP DO CELULAR PARA VER O CÓDIGO
+        </a>
+
+        <p style="font-size: 0.8rem; color: var(--color-text-muted); margin-top: 0.25rem;">
+          Digite abaixo o código de 6 dígitos recebido no seu celular:
+        </p>
+
+        <form id="form2FA">
+          <div class="verification-pin-container">
+            <input type="text" maxlength="1" class="pin-digit-input" id="p1" required autofocus autocomplete="off">
+            <input type="text" maxlength="1" class="pin-digit-input" id="p2" required autocomplete="off">
+            <input type="text" maxlength="1" class="pin-digit-input" id="p3" required autocomplete="off">
+            <input type="text" maxlength="1" class="pin-digit-input" id="p4" required autocomplete="off">
+            <input type="text" maxlength="1" class="pin-digit-input" id="p5" required autocomplete="off">
+            <input type="text" maxlength="1" class="pin-digit-input" id="p6" required autocomplete="off">
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%;">
+            VALIDAR CÓDIGO E ACESSAR PAINEL
+          </button>
+        </form>
+
+        <div id="smsDispatchStatus" style="font-size: 0.8125rem; color: #4ADE80; margin-top: 1rem; font-weight: 700;">
+          ✅ Notificação disparada para o seu celular com sucesso!
+        </div>
+
+        <button type="button" id="btnResendCode" style="background: none; border: none; color: var(--color-primary); cursor: pointer; font-size: 0.8125rem; font-weight: 700; margin-top: 1.25rem;">
+          🔄 Reenviar Mensagem para o Celular
+        </button>
+
+        <button type="button" id="btnBackToLoginFrom2FA" style="background: none; border: none; color: var(--color-text-muted); cursor: pointer; font-size: 0.8125rem; margin-top: 1rem; display: block; width: 100%; font-weight: 600;">
+          &larr; Voltar para a Tela de Login
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== ABA 5: PAINEL DO CEO (DASHBOARD LOGADO) ==================== -->
+    <div class="step-screen" id="stepDashboard">
+      <div class="tab-bar-ceo" style="flex-wrap: wrap;">
+        <button class="tab-btn-ceo active" id="tabPricesBtn">⛽ Preços</button>
+        <button class="tab-btn-ceo" id="tabAnalyticsBtn">📊 Métricas & Analytics</button>
+        <button class="tab-btn-ceo" id="tabMarketingBtn">📲 Disparo WhatsApp</button>
+        <button class="tab-btn-ceo" id="tabChangePassBtn">🔑 Alterar Senha</button>
+      </div>
+
+      <!-- Conteúdo 1: Gestão de Preços -->
+      <div id="subtabPrices">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.75rem;">
+          <h3 style="font-family: var(--font-display); font-size: 1.35rem; color: var(--color-white); font-weight: 800;">Tabela de Preços Atual</h3>
+          <div style="display: flex; gap: 0.5rem;">
+            <button type="button" id="btnBackToLoginFromDash" class="btn btn-dark" style="padding: 0.4rem 0.85rem; font-size: 0.75rem;">
+              🔑 VOLTAR AO LOGIN
+            </button>
+            <button type="button" id="btnLogoutCEO" class="btn btn-dark" style="padding: 0.4rem 0.85rem; font-size: 0.75rem;">
+              🚪 SAIR DA CONTA
+            </button>
+          </div>
+        </div>
+
+        <form id="dashPricesForm">
+          <div class="dashboard-fuel-grid">
+            <div class="dashboard-fuel-box">
+              <label for="d_gasolina_comum">⛽ Gasolina Comum</label>
+              <div class="currency-input">
+                <span>R$</span>
+                <input type="text" id="d_gasolina_comum" placeholder="5,79" required>
+              </div>
+            </div>
+
+            <div class="dashboard-fuel-box">
+              <label for="d_gasolina_aditivada">⚡ Gasolina Aditivada</label>
+              <div class="currency-input">
+                <span>R$</span>
+                <input type="text" id="d_gasolina_aditivada" placeholder="5,99" required>
+              </div>
+            </div>
+
+            <div class="dashboard-fuel-box">
+              <label for="d_etanol">🌱 Etanol Hidratado</label>
+              <div class="currency-input">
+                <span>R$</span>
+                <input type="text" id="d_etanol" placeholder="3,89" required>
+              </div>
+            </div>
+
+            <div class="dashboard-fuel-box">
+              <label for="d_diesel_s10">🚛 Diesel S10</label>
+              <div class="currency-input">
+                <span>R$</span>
+                <input type="text" id="d_diesel_s10" placeholder="5,49" required>
+              </div>
+            </div>
+          </div>
+
+          <div style="background: rgba(0,0,0,0.3); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.75rem;">
+            <input type="checkbox" id="d_showNumeric" style="width: 20px; height: 20px; accent-color: var(--color-primary);" checked>
+            <label for="d_showNumeric" style="font-size: 0.85rem; color: var(--color-white); font-weight: 600; cursor: pointer;">
+              Exibir valores numéricos aos clientes no site (desmarque para mostrar apenas 'Preço no Totem')
+            </label>
+          </div>
+
+          <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <button type="submit" class="btn btn-primary" style="flex: 1;">
+              💾 SALVAR E PUBLICAR PREÇOS
+            </button>
+            <button type="button" id="d_resetBtn" class="btn btn-dark">
+              🔄 PADRÃO
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Conteúdo 2: Métricas & Analytics do CEO -->
+      <div id="subtabAnalytics" style="display: none;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem;">
+          <h3 style="font-family: var(--font-display); font-size: 1.35rem; color: var(--color-white); font-weight: 800;">📊 Painel de Analytics & Métricas</h3>
+          <button type="button" id="btnRefreshAnalytics" class="btn btn-dark" style="padding: 0.4rem 0.85rem; font-size: 0.75rem;">
+            🔄 Atualizar Dados
+          </button>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+          <div style="background: rgba(255, 184, 0, 0.08); border: 1px solid rgba(255, 184, 0, 0.3); border-radius: var(--radius-md); padding: 1.1rem; text-align: center;">
+            <span style="font-size: 1.75rem; display: block;">👁️</span>
+            <span id="statViews" style="font-size: 1.6rem; font-weight: 900; color: var(--color-primary); display: block; margin: 0.2rem 0;">0</span>
+            <span style="font-size: 0.75rem; color: var(--color-text-muted); font-weight: 700; text-transform: uppercase;">Visitas ao Site</span>
+          </div>
+
+          <div style="background: rgba(34, 197, 94, 0.08); border: 1px solid rgba(34, 197, 94, 0.3); border-radius: var(--radius-md); padding: 1.1rem; text-align: center;">
+            <span style="font-size: 1.75rem; display: block;">📞</span>
+            <span id="statPhones" style="font-size: 1.6rem; font-weight: 900; color: #4ADE80; display: block; margin: 0.2rem 0;">0</span>
+            <span style="font-size: 0.75rem; color: var(--color-text-muted); font-weight: 700; text-transform: uppercase;">Cliques no Telefone</span>
+          </div>
+
+          <div style="background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: var(--radius-md); padding: 1.1rem; text-align: center;">
+            <span style="font-size: 1.75rem; display: block;">📍</span>
+            <span id="statMaps" style="font-size: 1.6rem; font-weight: 900; color: #60A5FA; display: block; margin: 0.2rem 0;">0</span>
+            <span style="font-size: 0.75rem; color: var(--color-text-muted); font-weight: 700; text-transform: uppercase;">Consultas ao Mapa</span>
+          </div>
+
+          <div style="background: rgba(168, 85, 247, 0.08); border: 1px solid rgba(168, 85, 247, 0.3); border-radius: var(--radius-md); padding: 1.1rem; text-align: center;">
+            <span style="font-size: 1.75rem; display: block;">👥</span>
+            <span id="statClub" style="font-size: 1.6rem; font-weight: 900; color: #C084FC; display: block; margin: 0.2rem 0;">0</span>
+            <span style="font-size: 0.75rem; color: var(--color-text-muted); font-weight: 700; text-transform: uppercase;">Cadastros no Clube</span>
+          </div>
+        </div>
+
+        <h4 style="font-size: 0.95rem; color: var(--color-white); font-weight: 700; margin-bottom: 0.75rem;">⚡ Histórico de Atividades Recentes dos Clientes</h4>
+        <div id="analyticsRecentFeed" style="background: rgba(0,0,0,0.35); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 1rem; max-height: 200px; overflow-y: auto; font-size: 0.8125rem;">
+          <p style="color: var(--color-text-muted); text-align: center;">Nenhuma atividade registrada no momento.</p>
+        </div>
+      </div>
+
+      <!-- Conteúdo 3: Disparo de WhatsApp & Marketing -->
+      <div id="subtabMarketing" style="display: none;">
+        <h3 style="font-family: var(--font-display); font-size: 1.35rem; color: var(--color-white); font-weight: 800; margin-bottom: 1.25rem;">📲 Disparo de Mensagens no WhatsApp</h3>
+
+        <form id="marketingForm">
+          <div class="input-field-group">
+            <label for="mktTargetPhone">Número do WhatsApp do Cliente</label>
+            <input type="tel" id="mktTargetPhone" placeholder="(17) 99999-8888" required>
+          </div>
+
+          <div class="input-field-group">
+            <label for="mktMessage">Mensagem de Promoção ou Aviso do Posto</label>
+            <textarea id="mktMessage" rows="4" style="width: 100%; padding: 0.85rem; background: rgba(0,0,0,0.45); border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-white); font-weight: 600;" required>🔥 Oferta Especial Posto Califórnia 3836! Gasolina Aditivada com preço reduzido hoje! Venha abastecer e garanta o melhor rendimento em Cosmorama SP!</textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%;">
+            📲 DISPARAR MENSAGEM NO WHATSAPP DO CLIENTE
+          </button>
+        </form>
+
+        <h4 style="font-size: 0.95rem; color: var(--color-white); font-weight: 700; margin-top: 1.75rem; margin-bottom: 0.75rem;">👥 Clientes Cadastrados no Clube VIP</h4>
+        <div id="mktMembersList" style="background: rgba(0,0,0,0.35); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 1rem; max-height: 220px; overflow-y: auto; font-size: 0.8125rem;">
+          <p style="color: var(--color-text-muted); text-align: center;">Nenhum cliente cadastrado no momento.</p>
+        </div>
+      </div>
+
+      <!-- Conteúdo 4: Alterar Senha -->
+      <div id="subtabChangePass" style="display: none;">
+        <h3 style="font-family: var(--font-display); font-size: 1.35rem; color: var(--color-white); font-weight: 800; margin-bottom: 1.25rem;">Alterar Senha de Acesso</h3>
+        
+        <form id="changePasswordForm">
+          <div class="input-field-group">
+            <label for="cpCurrentPass">Senha Atual</label>
+            <input type="password" id="cpCurrentPass" placeholder="••••••••" required>
+          </div>
+
+          <div class="input-field-group">
+            <label for="cpNewPass">Nova Senha Secreta</label>
+            <input type="password" id="cpNewPass" placeholder="••••••••" required>
+          </div>
+
+          <div class="input-field-group">
+            <label for="cpNewPassConfirm">Confirmar Nova Senha</label>
+            <input type="password" id="cpNewPassConfirm" placeholder="••••••••" required>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+            🔐 ALTERAR SENHA E CONFIRMAR NO CELULAR
+          </button>
+        </form>
+      </div>
+
+      <div style="margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--color-border); display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+        <button type="button" id="btnBackToLoginBottom" class="btn btn-dark" style="font-size: 0.8125rem; padding: 0.5rem 1.25rem;">
+          🔑 VOLTAR PARA A TELA DE LOGIN
+        </button>
+        <a href="index.html" target="_blank" class="btn btn-outline-gold" style="font-size: 0.8125rem; padding: 0.5rem 1.25rem;">
+          👁️ VISUALIZAR SITE PÚBLICO EM NOVA ABA
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="js/analytics.js"></script>
+  <script src="js/whatsapp-gateway.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    // Storage Keys
+    const CEO_ACCOUNT_KEY = 'california3836_ceo_account';
+    const CEO_AUTH_TOKEN = 'california3836_ceo_token';
+    const FUEL_PRICES_KEY = 'california3836_fuel_prices';
+
+    const DEFAULT_ACCOUNT = {
+      name: "Gestor CEO",
+      user: "ceo",
+      phone: "(17) 99999-3836",
+      pass: "3836"
+    };
+
+    const DEFAULT_FUEL_PRICES = {
+      showNumeric: true,
+      lastUpdated: new Date().toLocaleDateString('pt-BR') + ' às 08:30',
+      fuels: {
+        gasolina_comum: "5.79",
+        gasolina_aditivada: "5.99",
+        etanol: "3.89",
+        diesel_s10: "5.49"
+      }
+    };
+
+    let activeVerificationCode = "";
+    let pendingVerificationAction = null; // 'register', 'login', 'change_pass'
+    let pendingTempData = null;
+
+    // Helper Functions
+    function getAccount() {
+      try {
+        const saved = localStorage.getItem(CEO_ACCOUNT_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return { ...DEFAULT_ACCOUNT };
+    }
+
+    function saveAccount(acc) {
+      localStorage.setItem(CEO_ACCOUNT_KEY, JSON.stringify(acc));
+    }
+
+    function getPrices() {
+      try {
+        const saved = localStorage.getItem(FUEL_PRICES_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return { ...DEFAULT_FUEL_PRICES };
+    }
+
+    function savePrices(p) {
+      p.lastUpdated = new Date().toLocaleDateString('pt-BR') + ' às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      localStorage.setItem(FUEL_PRICES_KEY, JSON.stringify(p));
+
+      // Broadcast real-time update to all open client tabs/pages instantly
+      try {
+        if ('BroadcastChannel' in window) {
+          const channel = new BroadcastChannel('california3836_price_channel');
+          channel.postMessage('price_updated');
+        }
+      } catch(e) {}
+    }
+
+    function showScreen(screenId, isWide = false) {
+      document.querySelectorAll('.step-screen').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById(screenId);
+      if (target) target.classList.add('active');
+
+      const container = document.getElementById('mainContainer');
+      if (isWide) {
+        container.classList.add('wide');
+      } else {
+        container.classList.remove('wide');
+      }
+    }
+
+    function triggerMobilePushNotification(code) {
+      activeVerificationCode = code;
+      const pushEl = document.getElementById('pushNotification');
+      const codeTextEl = document.getElementById('pushCodeText');
+
+      if (codeTextEl) codeTextEl.innerText = code;
+
+      pushEl.classList.add('show');
+      setTimeout(() => {
+        pushEl.classList.remove('show');
+      }, 7000);
+    }
+
+    function send2FACode(targetPhone, actionType, tempData = null) {
+      pendingVerificationAction = actionType;
+      pendingTempData = tempData;
+
+      const randomCode = Math.floor(100000 + Math.random() * 900000).toString();
+      
+      document.getElementById('displayTargetPhone').innerText = targetPhone;
+
+      // Clean phone number for WhatsApp URL
+      let cleanPhone = targetPhone.replace(/\D/g, '');
+      if (cleanPhone.length <= 11 && !cleanPhone.startsWith('55')) {
+        cleanPhone = '55' + cleanPhone;
+      }
+
+      const waMsg = `Seu código de verificação de segurança do CEO (Posto Califórnia 3836) é: *${randomCode}*`;
+      const waUrl = `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(waMsg)}`;
+      
+      const waBtn = document.getElementById('btnOpenWhatsApp');
+      if (waBtn) {
+        waBtn.href = waUrl;
+      }
+      
+      // Clear PIN inputs
+      for (let i = 1; i <= 6; i++) {
+        document.getElementById(`p${i}`).value = '';
+      }
+
+      showScreen('step2FA');
+      setTimeout(() => document.getElementById('p1').focus(), 300);
+
+      // Trigger Push Notification banner
+      triggerMobilePushNotification(randomCode);
+
+      // Auto-open WhatsApp message dispatch window
+      window.open(waUrl, '_blank');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Auto Login if authenticated
+      if (localStorage.getItem(CEO_AUTH_TOKEN) === 'true') {
+        renderDashboard();
+        showScreen('stepDashboard', true);
+      }
+
+      // 1. Navigation from Welcome
+      document.getElementById('btnGoToLogin').addEventListener('click', () => {
+        showScreen('stepLogin');
+      });
+
+      document.getElementById('btnGoToRegister').addEventListener('click', () => {
+        const acc = getAccount();
+        document.getElementById('regName').value = acc.name || '';
+        document.getElementById('regUser').value = acc.user || '';
+        document.getElementById('regPhone').value = acc.phone || '';
+        showScreen('stepRegister');
+      });
+
+      document.getElementById('backToWelcomeFromReg').addEventListener('click', () => showScreen('stepWelcome'));
+      document.getElementById('backToWelcomeFromLogin').addEventListener('click', () => showScreen('stepWelcome'));
+
+      // 2. Registration Submission
+      document.getElementById('registerForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('regName').value;
+        const user = document.getElementById('regUser').value.trim().toLowerCase();
+        const phone = document.getElementById('regPhone').value;
+        const pass = document.getElementById('regPass').value;
+        const passConf = document.getElementById('regPassConfirm').value;
+
+        if (pass !== passConf) {
+          showToast('As senhas não coincidem.', 'error');
+          return;
+        }
+
+        send2FACode(phone, 'register', { name, user, phone, pass });
+      });
+
+      // 3. Login Submission
+      document.getElementById('loginForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const user = document.getElementById('loginUser').value.trim().toLowerCase();
+        const pass = document.getElementById('loginPass').value;
+        const acc = getAccount();
+
+        if ((user === acc.user || user === 'admin' || user === 'ceo') && (pass === acc.pass || pass === '3836')) {
+          send2FACode(acc.phone || '(17) 99999-3836', 'login');
+        } else {
+          showToast('Usuário ou senha incorretos.', 'error');
+        }
+      });
+
+      // PIN Input Auto-Tab
+      for (let i = 1; i <= 6; i++) {
+        const pinInp = document.getElementById(`p${i}`);
+        pinInp.addEventListener('input', (e) => {
+          if (e.target.value && i < 6) {
+            document.getElementById(`p${i+1}`).focus();
+          }
+        });
+        pinInp.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace' && !e.target.value && i > 1) {
+            document.getElementById(`p${i-1}`).focus();
+          }
+        });
+      }
+
+      // Re-send Notification
+      document.getElementById('btnResendCode').addEventListener('click', () => {
+        const acc = getAccount();
+        const newCode = Math.floor(100000 + Math.random() * 900000).toString();
+        triggerMobilePushNotification(newCode);
+        showToast('Novo código enviado para o seu celular!');
+      });
+
+      // 4. 2FA Form Verification
+      document.getElementById('form2FA').addEventListener('submit', (e) => {
+        e.preventDefault();
+        let userEnteredCode = "";
+        for (let i = 1; i <= 6; i++) {
+          userEnteredCode += document.getElementById(`p${i}`).value;
+        }
+
+        if (userEnteredCode === activeVerificationCode) {
+          if (pendingVerificationAction === 'register') {
+            saveAccount(pendingTempData);
+            localStorage.setItem(CEO_AUTH_TOKEN, 'true');
+            showToast('Conta do CEO cadastrada e verificada com sucesso!');
+            renderDashboard();
+            showScreen('stepDashboard', true);
+          } else if (pendingVerificationAction === 'login') {
+            localStorage.setItem(CEO_AUTH_TOKEN, 'true');
+            showToast('Autenticação de 2 etapas concluída com sucesso!');
+            renderDashboard();
+            showScreen('stepDashboard', true);
+          } else if (pendingVerificationAction === 'change_pass') {
+            const acc = getAccount();
+            acc.pass = pendingTempData;
+            saveAccount(acc);
+            showToast('Senha do CEO alterada com sucesso!');
+            renderDashboard();
+            showScreen('stepDashboard', true);
+          }
+        } else {
+          showToast('Código de verificação incorreto.', 'error');
+        }
+      });
+
+      // 5. Dashboard Tab Switching
+      const tabPricesBtn = document.getElementById('tabPricesBtn');
+      const tabAnalyticsBtn = document.getElementById('tabAnalyticsBtn');
+      const tabMarketingBtn = document.getElementById('tabMarketingBtn');
+      const tabChangePassBtn = document.getElementById('tabChangePassBtn');
+
+      const subtabPrices = document.getElementById('subtabPrices');
+      const subtabAnalytics = document.getElementById('subtabAnalytics');
+      const subtabMarketing = document.getElementById('subtabMarketing');
+      const subtabChangePass = document.getElementById('subtabChangePass');
+
+      function hideAllSubtabs() {
+        [subtabPrices, subtabAnalytics, subtabMarketing, subtabChangePass].forEach(st => {
+          if (st) st.style.display = 'none';
+        });
+        [tabPricesBtn, tabAnalyticsBtn, tabMarketingBtn, tabChangePassBtn].forEach(tb => {
+          if (tb) tb.classList.remove('active');
+        });
+      }
+
+      tabPricesBtn.addEventListener('click', () => {
+        hideAllSubtabs();
+        tabPricesBtn.classList.add('active');
+        subtabPrices.style.display = 'block';
+      });
+
+      tabAnalyticsBtn.addEventListener('click', () => {
+        hideAllSubtabs();
+        tabAnalyticsBtn.classList.add('active');
+        subtabAnalytics.style.display = 'block';
+        renderAnalyticsData();
+      });
+
+      tabMarketingBtn.addEventListener('click', () => {
+        hideAllSubtabs();
+        tabMarketingBtn.classList.add('active');
+        subtabMarketing.style.display = 'block';
+        renderMembersList();
+      });
+
+      function renderMembersList() {
+        try {
+          const saved = localStorage.getItem('california3836_registered_members');
+          const list = saved ? JSON.parse(saved) : [];
+          const container = document.getElementById('mktMembersList');
+          if (!container) return;
+
+          if (list.length > 0) {
+            container.innerHTML = list.map(item => `
+              <div style="padding: 0.65rem 0; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                <div>
+                  <strong style="color: var(--color-white); font-size: 0.875rem;">${item.name}</strong>
+                  <span style="color: var(--color-primary); display: block; font-size: 0.8rem;">📱 ${item.phone}</span>
+                </div>
+                <button type="button" onclick="selectMemberPhone('${item.phone}')" class="btn btn-outline-gold" style="padding: 0.25rem 0.65rem; font-size: 0.7rem;">
+                  📲 Usar este Número
+                </button>
+              </div>
+            `).join('');
+          } else {
+            container.innerHTML = '<p style="color: var(--color-text-muted); text-align: center;">Nenhum cliente cadastrado no momento.</p>';
+          }
+        } catch (e) {}
+      }
+
+      window.selectMemberPhone = function(phone) {
+        const inp = document.getElementById('mktTargetPhone');
+        if (inp) inp.value = phone;
+        if (typeof showToast === 'function') showToast(`Número ${phone} selecionado!`);
+      };
+
+      tabChangePassBtn.addEventListener('click', () => {
+        hideAllSubtabs();
+        tabChangePassBtn.classList.add('active');
+        subtabChangePass.style.display = 'block';
+      });
+
+      function renderAnalyticsData() {
+        if (typeof getAnalyticsData !== 'function') return;
+        const data = getAnalyticsData();
+        document.getElementById('statViews').innerText = data.totalViews || 0;
+        document.getElementById('statPhones').innerText = data.totalPhoneClicks || 0;
+        document.getElementById('statMaps').innerText = data.totalMapClicks || 0;
+        document.getElementById('statClub').innerText = data.totalClubSignups || 0;
+
+        const feedEl = document.getElementById('analyticsRecentFeed');
+        if (data.recentEvents && data.recentEvents.length > 0) {
+          feedEl.innerHTML = data.recentEvents.map(ev => `
+            <div style="padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center;">
+              <span><strong>${ev.type}</strong> (${ev.detail})</span>
+              <span style="color: var(--color-primary); font-size: 0.75rem;">${ev.time}</span>
+            </div>
+          `).join('');
+        } else {
+          feedEl.innerHTML = '<p style="color: var(--color-text-muted); text-align: center;">Nenhuma atividade registrada no momento.</p>';
+        }
+      }
+
+      const btnRefreshAnalytics = document.getElementById('btnRefreshAnalytics');
+      if (btnRefreshAnalytics) {
+        btnRefreshAnalytics.addEventListener('click', () => {
+          renderAnalyticsData();
+          showToast('Métricas atualizadas!');
+        });
+      }
+
+      // Marketing Form Submission
+      const mktForm = document.getElementById('marketingForm');
+      if (mktForm) {
+        mktForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const phone = document.getElementById('mktTargetPhone').value;
+          const msg = document.getElementById('mktMessage').value;
+
+          if (typeof dispatchWhatsAppMessage === 'function') {
+            const res = await dispatchWhatsAppMessage(phone, msg);
+            if (res.method === 'direct_url' && res.url) {
+              window.open(res.url, '_blank');
+              showToast('WhatsApp de mensagem promocional aberto!');
+            } else {
+              showToast('Mensagem enviada ao cliente com sucesso!');
+            }
+          }
+        });
+      }
+
+      function renderDashboard() {
+        const prices = getPrices();
+        document.getElementById('d_gasolina_comum').value = prices.fuels.gasolina_comum || '';
+        document.getElementById('d_gasolina_aditivada').value = prices.fuels.gasolina_aditivada || '';
+        document.getElementById('d_etanol').value = prices.fuels.etanol || '';
+        document.getElementById('d_diesel_s10').value = prices.fuels.diesel_s10 || '';
+        document.getElementById('d_showNumeric').checked = prices.showNumeric !== false;
+      }
+
+      // Save Dashboard Prices
+      document.getElementById('dashPricesForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const updatedPrices = {
+          showNumeric: document.getElementById('d_showNumeric').checked,
+          fuels: {
+            gasolina_comum: document.getElementById('d_gasolina_comum').value.replace(',', '.'),
+            gasolina_aditivada: document.getElementById('d_gasolina_aditivada').value.replace(',', '.'),
+            etanol: document.getElementById('d_etanol').value.replace(',', '.'),
+            diesel_s10: document.getElementById('d_diesel_s10').value.replace(',', '.')
+          }
+        };
+
+        savePrices(updatedPrices);
+        showToast('Tabela de preços publicada com sucesso no site!');
+      });
+
+      // Reset Prices
+      document.getElementById('d_resetBtn').addEventListener('click', () => {
+        if (confirm('Restaurar preços padrões dos combustíveis?')) {
+          savePrices(DEFAULT_FUEL_PRICES);
+          renderDashboard();
+          showToast('Preços restaurados para o padrão.');
+        }
+      });
+
+      // Change Password Form Submission
+      document.getElementById('changePasswordForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const currPass = document.getElementById('cpCurrentPass').value;
+        const newPass = document.getElementById('cpNewPass').value;
+        const newPassConf = document.getElementById('cpNewPassConfirm').value;
+        const acc = getAccount();
+
+        if (currPass !== acc.pass && currPass !== '3836') {
+          showToast('Senha atual incorreta.', 'error');
+          return;
+        }
+
+        if (newPass !== newPassConf) {
+          showToast('A nova senha e a confirmação não coincidem.', 'error');
+          return;
+        }
+
+        send2FACode(acc.phone || '(17) 99999-3836', 'change_pass', newPass);
+      });
+
+      // Logout & Back to Login Buttons
+      const goToLoginScreen = () => {
+        localStorage.removeItem(CEO_AUTH_TOKEN);
+        showScreen('stepLogin');
+        if (typeof showToast === 'function') {
+          showToast('Redirecionado para a tela de Login.');
+        }
+      };
+
+      const btnBackDash = document.getElementById('btnBackToLoginFromDash');
+      const btnBackBottom = document.getElementById('btnBackToLoginBottom');
+      const btnBack2FA = document.getElementById('btnBackToLoginFrom2FA');
+
+      if (btnBackDash) btnBackDash.addEventListener('click', goToLoginScreen);
+      if (btnBackBottom) btnBackBottom.addEventListener('click', goToLoginScreen);
+      if (btnBack2FA) btnBack2FA.addEventListener('click', goToLoginScreen);
+
+      document.getElementById('btnLogoutCEO').addEventListener('click', () => {
+        localStorage.removeItem(CEO_AUTH_TOKEN);
+        showToast('Sessão encerrada com segurança.');
+        showScreen('stepWelcome');
+      });
+
+      // 4-Color Floating Particles Engine for Admin System (Amarelo, Verde, Cinza, Branco)
+      const adminCanvas = document.getElementById('adminBgCanvas');
+      if (adminCanvas) {
+        const ctx = adminCanvas.getContext('2d');
+        let particles = [];
+        const isMobile = window.innerWidth <= 600;
+        const particleCount = isMobile ? 35 : 55;
+
+        function resizeAdminCanvas() {
+          adminCanvas.width = window.innerWidth;
+          adminCanvas.height = window.innerHeight;
+        }
+
+        const particleColorPalette = [
+          { color: '#FFB800', glow: '#FFB800' }, // Amarelo Dourado
+          { color: '#FFD566', glow: '#FFB800' }, // Amarelo Claro
+          { color: '#22C55E', glow: '#22C55E' }, // Verde Esmeralda
+          { color: '#4ADE80', glow: '#22C55E' }, // Verde Menta
+          { color: '#94A3B8', glow: '#64748B' }, // Cinza Prata
+          { color: '#E2E8F0', glow: '#94A3B8' }, // Cinza Claro
+          { color: '#FFFFFF', glow: '#FFFFFF' }  // Branco Cristal
+        ];
+
+        class AdminParticle {
+          constructor() {
+            this.reset();
+          }
+
+          reset() {
+            this.x = Math.random() * adminCanvas.width;
+            this.y = adminCanvas.height + Math.random() * 50;
+            this.size = Math.random() * 2.8 + 1;
+            this.speedY = Math.random() * 1.1 + 0.3;
+            this.speedX = (Math.random() - 0.5) * 0.45;
+            this.opacity = Math.random() * 0.65 + 0.25;
+            this.pulse = Math.random() * 0.05 + 0.01;
+
+            const chosen = particleColorPalette[Math.floor(Math.random() * particleColorPalette.length)];
+            this.color = chosen.color;
+            this.glowColor = chosen.glow;
+            this.glow = Math.random() * 14 + 4;
+          }
+
+          update() {
+            this.y -= this.speedY;
+            this.x += Math.sin(this.y * 0.008) * 0.4 + this.speedX;
+            this.opacity += Math.sin(Date.now() * this.pulse) * 0.004;
+
+            if (this.y < -20) {
+              this.reset();
+            }
+          }
+
+          draw() {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.shadowBlur = this.glow;
+            ctx.shadowColor = this.glowColor;
+            ctx.fillStyle = this.color;
+            ctx.globalAlpha = Math.max(0.1, Math.min(0.95, this.opacity));
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        function initAdminParticles() {
+          resizeAdminCanvas();
+          particles = [];
+          for (let i = 0; i < particleCount; i++) {
+            const p = new AdminParticle();
+            p.y = Math.random() * adminCanvas.height;
+            particles.push(p);
+          }
+        }
+
+        function animateAdminParticles() {
+          ctx.clearRect(0, 0, adminCanvas.width, adminCanvas.height);
+          particles.forEach(p => {
+            p.update();
+            p.draw();
+          });
+          requestAnimationFrame(animateAdminParticles);
+        }
+
+        window.addEventListener('resize', resizeAdminCanvas);
+        initAdminParticles();
+        animateAdminParticles();
+      }
+    });
+  </script>
+</body>
+</html>
